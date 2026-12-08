@@ -1,7 +1,7 @@
 import { TABS, $, aviso, f1 } from './config.js';
-import { api, cargarDatosAPI, descargarCertificado } from './api.js?v=certificados-1';
+import { api, cargarDatosAPI, descargarCertificado } from './api.js?v=geocoding-1';
 import { initMap, simularRecorrido, alternarPausa, cambiarVelocidad, destroyMap } from './map.js';
-import { vLogin, vRegistrar, vClasificar, vAsignar, vFlota, vRutas, vSeg, vInd } from './views.js?v=certificados-1';
+import { vLogin, vRegistrar, vClasificar, vAsignar, vFlota, vRutas, vSeg, vInd } from './views.js?v=geocoding-1';
 
 const estadoInicial = () => ({
   tab: 0, places: [], prods: [], ind: {}, ruta: null, vehiculos: [], editVeh: null
@@ -136,6 +136,77 @@ function bindEvents() {
   const formLugar = $("#form-lugar");
   if (formLugar) {
     const selectTipo = $("#tipo-lugar-select");
+    const inputDireccion = formLugar.querySelector('[name="direccion"]');
+    const selectCiudad = formLugar.querySelector('[name="ciudad"]');
+    const latDireccion = formLugar.querySelector('[name="direccion_lat"]');
+    const lngDireccion = formLugar.querySelector('[name="direccion_lng"]');
+    const estadoDireccion = $("#estado-direccion");
+    const resultadosDireccion = $("#resultados-direccion");
+
+    const limpiarSeleccionDireccion = () => {
+      latDireccion.value = "";
+      lngDireccion.value = "";
+      resultadosDireccion.replaceChildren();
+    };
+
+    inputDireccion.oninput = () => {
+      limpiarSeleccionDireccion();
+      estadoDireccion.textContent = "";
+    };
+
+    selectCiudad.onchange = () => {
+      if (latDireccion.value || lngDireccion.value) inputDireccion.value = "";
+      limpiarSeleccionDireccion();
+      estadoDireccion.textContent = "";
+    };
+
+    $("#btn-buscar-direccion").onclick = async (e) => {
+      const boton = e.currentTarget;
+      const consulta = inputDireccion.value.trim();
+      const ciudad = selectCiudad.value;
+      if (consulta.length < 3) {
+        estadoDireccion.textContent = "Escribe al menos 3 caracteres para buscar.";
+        return;
+      }
+
+      boton.disabled = true;
+      boton.textContent = "Buscando…";
+      estadoDireccion.textContent = "";
+      resultadosDireccion.replaceChildren();
+      try {
+        const params = new URLSearchParams({ q: consulta, ciudad });
+        const coincidencias = await api(`/geocode?${params}`);
+        if (!formLugar.isConnected || inputDireccion.value.trim() !== consulta || selectCiudad.value !== ciudad) return;
+        if (!coincidencias.length) {
+          estadoDireccion.textContent = "No se encontraron direcciones en esa comuna. Prueba con otra búsqueda.";
+          return;
+        }
+
+        estadoDireccion.textContent = "Elige una dirección para completar el campo:";
+        coincidencias.forEach((coincidencia) => {
+          const opcion = document.createElement("button");
+          opcion.type = "button";
+          opcion.className = "address-result";
+          opcion.textContent = coincidencia.nombre;
+          opcion.onclick = () => {
+            inputDireccion.value = coincidencia.nombre;
+            latDireccion.value = coincidencia.lat;
+            lngDireccion.value = coincidencia.lng;
+            resultadosDireccion.replaceChildren();
+            estadoDireccion.textContent = "Dirección del mapa seleccionada.";
+          };
+          resultadosDireccion.append(opcion);
+        });
+      } catch (error) {
+        estadoDireccion.textContent = error.message;
+      } finally {
+        if (boton.isConnected) {
+          boton.disabled = false;
+          boton.textContent = "Buscar direcciones en el mapa";
+        }
+      }
+    };
+
     if (selectTipo) {
       selectTipo.onchange = (e) => {
         $("#bf").style.display = e.target.value === 'beneficiario' ? 'block' : 'none';
@@ -153,6 +224,8 @@ function bindEvents() {
             nombre: f.nombre.value,
             tipo: f.tipo.value,
             direccion: f.direccion.value,
+            lat: latDireccion.value ? +latDireccion.value : null,
+            lng: lngDireccion.value ? +lngDireccion.value : null,
             personas: Math.round(+f.personas.value) || 0,
             capacidad_kg: Math.round(+f.cap.value) || 0,
             frio: f.frio.checked,

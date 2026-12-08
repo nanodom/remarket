@@ -313,17 +313,26 @@ def login(d: LoginIn, db=Depends(get_db)):
     summary="Geocodificar una dirección",
     description=(
         "Busca hasta cinco direcciones en Chile y devuelve sus coordenadas "
-        "latitud/longitud. Depende del servicio Nominatim."
+        "latitud/longitud. Puede limitar la búsqueda a La Serena o Coquimbo. "
+        "Depende del servicio Nominatim."
     ),
     tags=["Geolocalización"],
     responses={502: {"description": "El servicio de geocodificación no está disponible."}},
 )
 async def geocode(
     q: str = Query(..., min_length=1, description="Dirección que se buscará en Chile."),
+    ciudad: str | None = Query(None, pattern="^(la_serena|coquimbo)$"),
 ):
     """Dirección -> coordenadas (Nominatim)."""
+    params = {"q": q, "format": "jsonv2", "countrycodes": "cl", "limit": 5}
+    viewboxes = {
+        "la_serena": "-71.38,-29.68,-71.05,-29.98",
+        "coquimbo": "-71.50,-29.76,-71.15,-30.12",
+    }
+    if ciudad:
+        params.update(viewbox=viewboxes[ciudad], bounded="1")
     async with httpx.AsyncClient(timeout=10, headers={"User-Agent": NOMINATIM_UA}) as c:
-        r = await c.get(f"{NOMINATIM}/search", params={"q": q, "format": "jsonv2", "countrycodes": "cl", "limit": 5})
+        r = await c.get(f"{NOMINATIM}/search", params=params)
     if r.status_code != 200:
         raise HTTPException(502, "Servicio de geocodificación no disponible")
     return [{"nombre": x["display_name"], "lat": float(x["lat"]), "lng": float(x["lon"])} for x in r.json()]

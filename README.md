@@ -32,6 +32,8 @@ cd .. && docker compose up --build
 ## Endpoints
 `POST /api/login` · `GET/POST /api/places` · `GET /api/geocode?q=` · `GET/POST /api/productos` · `GET /api/productos/certificado/{donante_id}` · `POST /api/asignar` · `POST /api/productos/{id}/entregar` · `GET/POST /api/vehiculos` · `PUT/DELETE /api/vehiculos/{id}` · `POST /api/rutas/planificar` · `GET /api/rutas/ultima` · `GET /api/indicadores` · `POST /api/chat`
 
+En **Registrar**, al agregar un donante o beneficiario, selecciona La Serena o Coquimbo, escribe al menos tres caracteres y pulsa **Buscar direcciones en el mapa**. Elige un resultado para completar la dirección y guardar sus coordenadas reales. La búsqueda se limita a la comuna seleccionada y se ejecuta solo al pulsar el botón.
+
 ### Swagger interactivo
 
 Abre `http://localhost:8000/docs` para consultar las operaciones agrupadas por área. Los modelos de solicitud incluyen ejemplos JSON. Para probar rutas protegidas, ejecuta `POST /api/login`, copia el valor de `token` y pulsa **Authorize**; pega el token sin escribir el prefijo `Bearer` (Swagger lo añade automáticamente). Los endpoints públicos de documentación no requieren inicio de sesión.

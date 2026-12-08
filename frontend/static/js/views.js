@@ -38,7 +38,18 @@ export function vRegistrar(places) {
           </select>
         </label>
         <label>Nombre<input name="nombre" required></label>
-        <label>Dirección (se geolocaliza automáticamente)<input name="direccion" required placeholder="Ej: Av. Costanera 123, Coquimbo"></label>
+        <label>Comuna
+          <select name="ciudad">
+            <option value="la_serena">La Serena</option>
+            <option value="coquimbo">Coquimbo</option>
+          </select>
+        </label>
+        <label>Dirección<input name="direccion" required placeholder="Escribe una calle, número o lugar"></label>
+        <button class="b s" type="button" id="btn-buscar-direccion">Buscar direcciones en el mapa</button>
+        <p id="estado-direccion" class="address-status" role="status" aria-live="polite"></p>
+        <div id="resultados-direccion" class="address-results"></div>
+        <input type="hidden" name="direccion_lat">
+        <input type="hidden" name="direccion_lng">
         <div id="bf" style="display:none">
           <label>Personas atendidas<input name="personas" type="number" min="0" value="0"></label>
           <label>Capacidad (kg)<input name="cap" type="number" min="0" value="100"></label>
