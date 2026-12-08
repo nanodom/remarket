@@ -27,6 +27,18 @@ def test_producto_vencido_o_que_vence_hoy_se_rechaza():
         assert error.value.detail == "Producto vencido: no apto para distribución"
 
 
+def test_producto_con_peso_negativo_se_rechaza():
+    with pytest.raises(ValueError):
+        ProductoIn(
+            nombre="Peso inválido",
+            categoria="Alimentos perecibles",
+            kg=-1,
+            estado="Bueno",
+            vence=None,
+            donante_id=uuid4(),
+        )
+
+
 def test_score_suma_categoria_urgencia_y_estado():
     producto = Producto(
         nombre="Leche",

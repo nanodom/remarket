@@ -34,6 +34,8 @@ cd .. && docker compose up --build
 
 En **Registrar**, al agregar un donante o beneficiario, selecciona La Serena o Coquimbo, escribe al menos tres caracteres y pulsa **Buscar direcciones en el mapa**. Elige un resultado para completar la dirección y guardar sus coordenadas reales. La búsqueda se limita a la comuna seleccionada y se ejecuta solo al pulsar el botón.
 
+Al registrar productos, los kilos deben ser positivos y la fecha de vencimiento, si se indica, debe ser posterior a hoy. Los productos que ya vencieron se marcan como tales en **Clasificar**.
+
 ### Swagger interactivo
 
 Abre `http://localhost:8000/docs` para consultar las operaciones agrupadas por área. Los modelos de solicitud incluyen ejemplos JSON. Para probar rutas protegidas, ejecuta `POST /api/login`, copia el valor de `token` y pulsa **Authorize**; pega el token sin escribir el prefijo `Bearer` (Swagger lo añade automáticamente). Los endpoints públicos de documentación no requieren inicio de sesión.

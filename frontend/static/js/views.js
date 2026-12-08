@@ -21,9 +21,9 @@ export function vRegistrar(places) {
       <h3>Registrar producto disponible</h3>
       <label>Producto<input name="nom" required placeholder="Ej: Leche UHT"></label>
       <label>Categoría<select name="cat">${CAT.map(c => `<option>${c}</option>`).join("")}</select></label>
-      <label>Cantidad (kg)<input name="kg" type="number" min="0.5" step="0.5" value="20" required></label>
+      <label>Cantidad (kg)<input name="kg" type="number" min="0.5" step="0.5" value="20" required><small id="error-kg" class="form-error" role="alert"></small></label>
       <label>Condición<select name="estado"><option>Bueno</option><option>Próximo a vencer</option><option>Regular</option></select></label>
-      <label>Fecha de vencimiento (vacío si no vence)<input name="vence" type="date"></label>
+      <label>Fecha de vencimiento (vacío si no vence)<input name="vence" type="date"><small id="error-vence" class="form-error" role="alert"></small></label>
       <label>Donante (punto de retiro)<select name="don">${don.map(d => `<option value="${d.id}">${esc(d.nombre)}</option>`).join("")}</select></label>
       <button class="b">Registrar producto</button>
     </form>
@@ -73,7 +73,19 @@ export function vClasificar(prods) {
     <div class="sc">
       <table>
         <tr><th>Producto</th><th>Categoría</th><th>kg</th><th>Estado</th><th>Vence en</th><th>Puntaje</th><th>Prioridad</th></tr>
-        ${prods.map(p => `<tr><td>${esc(p.nombre)}</td><td>${esc(p.categoria)}</td><td>${p.kg}</td><td>${esc(p.estado)}</td><td>${p.dias >= 999 ? "No vence" : p.dias + " d"}</td><td>${p.puntaje}</td><td><span class="tag ${p.prioridad}">${p.prioridad}</span></td></tr>`).join("")}
+        ${prods.map(p => {
+          const vencimiento = p.dias === 999
+            ? "No vence"
+            : p.dias < 0
+              ? `Vencido hace ${Math.abs(p.dias)} d`
+              : p.dias === 0
+                ? "Vence hoy"
+                : p.dias === 1
+                  ? "Vence mañana"
+                  : `Vence en ${p.dias} d`;
+          const claseVencimiento = p.dias < 0 ? "vencido" : p.dias <= 7 ? "por-vencer" : "";
+          return `<tr><td>${esc(p.nombre)}</td><td>${esc(p.categoria)}</td><td>${p.kg}</td><td>${esc(p.estado)}</td><td><span class="tag ${claseVencimiento}">${vencimiento}</span></td><td>${p.puntaje}</td><td><span class="tag ${p.prioridad}">${p.prioridad}</span></td></tr>`;
+        }).join("")}
       </table>
     </div>
     <p><small>Puntaje = peso de categoría (perecible 30, no perecible o higiene 20, abrigo 10) + urgencia por vencimiento (≤2 días: 15, ≤7 días: 8) + estado (próximo a vencer +10, regular −3). Alta ≥35, Media ≥20.</small></p>

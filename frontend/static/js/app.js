@@ -1,7 +1,7 @@
 import { TABS, $, aviso, f1 } from './config.js';
 import { api, cargarDatosAPI, descargarCertificado } from './api.js?v=geocoding-1';
 import { initMap, simularRecorrido, alternarPausa, cambiarVelocidad, destroyMap } from './map.js';
-import { vLogin, vRegistrar, vClasificar, vAsignar, vFlota, vRutas, vSeg, vInd } from './views.js?v=geocoding-1';
+import { vLogin, vRegistrar, vClasificar, vAsignar, vFlota, vRutas, vSeg, vInd } from './views.js?v=validation-2';
 
 const estadoInicial = () => ({
   tab: 0, places: [], prods: [], ind: {}, ruta: null, vehiculos: [], editVeh: null
@@ -112,9 +112,36 @@ function bindEvents() {
   // Registrar producto
   const formReg = $("#form-registrar");
   if (formReg) {
+    const f = formReg;
+    const manana = new Date();
+    manana.setDate(manana.getDate() + 1);
+    const minVencimiento = [
+      manana.getFullYear(),
+      String(manana.getMonth() + 1).padStart(2, "0"),
+      String(manana.getDate()).padStart(2, "0")
+    ].join("-");
+    f.vence.min = minVencimiento;
+
+    const validarKg = () => {
+      const invalido = f.kg.value !== "" && Number(f.kg.value) <= 0;
+      const mensaje = invalido ? "Los kilogramos deben ser mayores que cero." : "";
+      f.kg.setCustomValidity(mensaje);
+      $("#error-kg").textContent = mensaje;
+    };
+    const validarVencimiento = () => {
+      const invalido = f.vence.value !== "" && f.vence.value < minVencimiento;
+      const mensaje = invalido ? "La fecha de vencimiento debe ser posterior a hoy." : "";
+      f.vence.setCustomValidity(mensaje);
+      $("#error-vence").textContent = mensaje;
+    };
+
+    f.kg.oninput = validarKg;
+    f.vence.oninput = validarVencimiento;
     formReg.onsubmit = e => {
       e.preventDefault();
-      const f = e.target;
+      validarKg();
+      validarVencimiento();
+      if (!f.reportValidity()) return;
       runAccion(async () => {
         await api("/productos", {
           method: "POST",
