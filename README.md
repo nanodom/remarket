@@ -11,6 +11,35 @@ uvicorn app.main:app --reload
 ```
 Abre http://localhost:8000 (interfaz) o http://localhost:8000/docs (API). Sin OSRM disponible, el sistema usa distancias estimadas y lo indica en pantalla.
 
+## Desplegar la aplicación web en Railway
+
+La interfaz y la API se sirven desde el mismo servicio FastAPI; no hace falta desplegar `frontend` por separado. El repositorio incluye un `Dockerfile` y la aplicación escucha en el puerto asignado por Railway.
+
+1. Sube este proyecto a un repositorio de GitHub accesible desde tu cuenta de Railway.
+2. En Railway, crea un proyecto con **New Project → Deploy from GitHub repo** y selecciona el repositorio. Si Railway pregunta por el directorio raíz, usa `/` (raíz del repositorio).
+3. En el proyecto Railway agrega un servicio **PostgreSQL**. No expongas la base de datos a Internet.
+4. En las variables del servicio de la aplicación agrega:
+
+   | Variable | Valor |
+   | --- | --- |
+   | `DATABASE_URL` | Referencia al servicio PostgreSQL, por ejemplo `${{Postgres.DATABASE_URL}}`. Usa el nombre exacto de tu servicio de base de datos. |
+   | `SECRET_KEY` | Secreto aleatorio largo, generado localmente (comando abajo). |
+   | `ADMIN_USER` | Nombre de usuario que usarás para iniciar sesión. |
+   | `ADMIN_PASSWORD` | Contraseña inicial fuerte y única para ese usuario. |
+   | `SEED_DEMO` | `0` para evitar cargar registros de demostración. |
+   | `NOMINATIM_UA` | Identificador de la aplicación con un correo o contacto real, por ejemplo `ReMarket/2.0 (tu-correo@dominio.cl)`. |
+   | `OSRM_URL` | Opcional. De forma inicial usa `https://router.project-osrm.org`; para uso sostenido configura un proveedor o servidor propio. |
+   | `GEMINI_API_KEY` | Opcional. Habilita respuestas de IA en el asistente; sin ella se usan respuestas básicas. |
+
+   Para generar un secreto desde PowerShell, ejecuta `python -c "import secrets; print(secrets.token_urlsafe(48))"` y copia el resultado en Railway. Genera valores diferentes para `SECRET_KEY` y `ADMIN_PASSWORD`; no los publiques ni los guardes en el repositorio. La referencia de `DATABASE_URL` debe apuntar al nombre real que tenga el servicio PostgreSQL en tu proyecto.
+
+5. Revisa y despliega las variables pendientes. Railway construirá el Dockerfile; cuando el despliegue termine, genera un dominio público desde **Settings → Networking → Generate Domain**.
+6. Abre el dominio generado. La interfaz estará en `/` y la documentación de la API en `/docs`. Inicia sesión con `ADMIN_USER` y `ADMIN_PASSWORD`.
+
+En una base vacía, la aplicación crea las tablas al arrancar. `ADMIN_PASSWORD` solo crea el usuario inicial si todavía no hay usuarios; cambiar esa variable después no cambia la contraseña guardada. `SEED_DEMO=0` evita datos de muestra. El archivo local `remarket.db` no se copia automáticamente a Railway: si necesitas conservar datos existentes, hay que migrarlos explícitamente a PostgreSQL antes de poner la aplicación en uso.
+
+El servidor demo de OSRM, los servicios públicos de OpenStreetMap/Nominatim y las teselas de mapas son para pruebas y tienen límites de uso. Para operación real, usa servicios propios o un proveedor con condiciones adecuadas y verifica los datos del sistema antes de utilizarlo en procesos oficiales.
+
 ## Producción con OSRM propio (Docker)
 ```bash
 mkdir osrm-data && cd osrm-data

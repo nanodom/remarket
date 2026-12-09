@@ -16,7 +16,15 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship,
 
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./remarket.db")
+def _normalize_database_url(url: str) -> str:
+    """Use the installed psycopg v3 driver for Railway/PostgreSQL URLs."""
+    for scheme in ("postgres://", "postgresql://"):
+        if url.startswith(scheme):
+            return "postgresql+psycopg://" + url[len(scheme):]
+    return url
+
+
+DATABASE_URL = _normalize_database_url(os.getenv("DATABASE_URL", "sqlite:///./remarket.db"))
 # Con PostgreSQL: postgresql+psycopg://usuario:clave@host:5432/remarket
 engine = create_engine(
     DATABASE_URL,

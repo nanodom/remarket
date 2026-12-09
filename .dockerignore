@@ -12,6 +12,8 @@
 **/.env
 **/.git
 **/.gitignore
+**/*.db
+**/*.sqlite
 **/.project
 **/.settings
 **/.toolstarget
