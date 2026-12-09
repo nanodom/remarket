@@ -34,7 +34,7 @@ RUN adduser \
 # Leverage a cache mount to /root/.cache/pip to speed up subsequent builds.
 # Leverage a bind mount to requirements.txt to avoid having to copy them into
 # into this layer.
-RUN --mount=type=cache,id=remarket-pip,target=/root/.cache/pip \
+RUN --mount=type=cache,id=s/4c016d73-4ae6-4e9e-8b0c-c6556ec2f740-/root/.cache/pip,target=/root/.cache/pip \
     --mount=type=bind,source=requirements.txt,target=requirements.txt \
     python -m pip install -r requirements.txt
 
